@@ -1,7 +1,7 @@
 Manually construct a simple fitness landscape.  Does not actually
 use the tree::fitness_landscape function.
 
-```S
+```r
 library(tree)
 ```
 
@@ -10,23 +10,23 @@ scripts/equilibrium.R -- because the function is actually not
 terrifically smooth, it's not really the equilbrium seed rain, but
 close enough for our purposes.
 
-```S
+```r
 p <- ebt_base_parameters()
 ```
 
-```S
+```r
 p$add_strategy(new(Strategy))
 ```
 
-```S
+```r
 p$seed_rain <- 22.2533930672727
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 schedule <- build_schedule(p)
 ```
 
@@ -37,18 +37,18 @@ schedule <- build_schedule(p)
 ## 4: Splitting {11} times (234)
 ```
 
-```S
+```r
 schedule$use_ode_times <- TRUE
 ```
 
 Now, let's get a view of the fitness landscape with respect to one
 parameter.
 
-```S
+```r
 lma <- p[[1]]$parameters[["lma"]]
 ```
 
-```S
+```r
 n_mutants <- 11
 ```
 
@@ -63,15 +63,15 @@ for (i in seq(lma * 0.1, lma * 1.2, length.out=n_mutants)) {
   p_with_mutants$add_strategy_mutant(new(Strategy, list(lma=i)))
 }
 
-```S
+```r
 lma_mutant <- c(lma, seq(lma * 0.1, lma * 1.2, length.out=n_mutants))
 ```
 
-```S
+```r
 p_with_mutants <- expand_parameters("lma", lma_mutant, p)
 ```
 
-```S
+```r
 schedule_with_mutants <- expand_schedule(schedule, p_with_mutants$n_mutants)
 ```
 
@@ -80,28 +80,28 @@ be unchanged here.
 
 Unfortunately this is very slow!
 
-```S
+```r
 ebt_with_mutants <- run_ebt(p_with_mutants, schedule_with_mutants)
 ```
 
-```S
+```r
 seed_rain_mutant <- ebt_with_mutants$seed_rains
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 lma_v <- sapply(seq_len(p_with_mutants$size),
                 function(i) p_with_mutants[[i]]$parameters[["lma"]])
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 all.equal(lma_v, c(lma, lma_mutant))
 ```
 
@@ -110,37 +110,37 @@ all.equal(lma_v, c(lma, lma_mutant))
 ```
 
 
-```S
+```r
 plot(lma_v[-(1:2)], seed_rain_mutant[-(1:2)], log="y")
 ```
 
-```S
+```r
 points(lma_v[[1]], seed_rain_mutant[[1]] / p$seed_rain[[1]],
        col="red", pch=19)
 ```
 
-```S
+```r
 points(lma_v[[2]], seed_rain_mutant[[2]],
        col="blue", pch=19, cex=.5)
 ```
 
 ![plot of chunk seed_rain_landscape](figure/fitness_landscape_manual__seed_rain_landscape.png) 
 
-```S
+```r
 w_mutant <- log(seed_rain_mutant)
 ```
 
 
-```S
+```r
 plot(lma_v[-(1:2)], w_mutant[-(1:2)])
 ```
 
-```S
+```r
 points(lma_v[[1]], w_mutant[[1]] - log(p$seed_rain[[1]]),
        col="red", pch=19)
 ```
 
-```S
+```r
 points(lma_v[[2]], w_mutant[[2]], col="blue", pch=19, cex=.5)
 ```
 

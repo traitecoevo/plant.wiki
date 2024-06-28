@@ -1,5 +1,5 @@
 
-```S
+```r
 library(tree)
 ```
 
@@ -8,7 +8,7 @@ Some functions for exploring introduction times.
 This is similar to tree::cohort_introduction_times(), but does not
 do the `2^floor(log2())` transformation.
 
-```S
+```r
 cohort_introduction_times <- function(max.time, multiplier=0.2,
                                       min.step.size=1e-05,
                                       max.step.size=2) {
@@ -26,11 +26,11 @@ cohort_introduction_times <- function(max.time, multiplier=0.2,
 }
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 interleave <- function(x) {
   n <- length(x)
   xp <- c(x[-n] + diff(x)/2, NA)
@@ -38,22 +38,22 @@ interleave <- function(x) {
 }
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 insert_time <- function(i, x) {
   j <- seq_len(i)
   c(x[j], (x[i] + x[i+1])/2, x[-j])
 }
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 run_with_times <- function(times, ebt) {
   ebt$reset()
   ebt$set_times(times, 1L)
@@ -64,42 +64,42 @@ run_with_times <- function(times, ebt) {
 
 This should really move into tree
 
-```S
+```r
 cohort_seed_rain <- function(ebt) {
   cbind(t=ebt$cohort_schedule$times(1),
         seeds=ebt$seed_rain_cohort(1))
 }
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 p <- new(Parameters)
 ```
 
-```S
+```r
 p$add_strategy(new(Strategy))
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 p$seed_rain <- 1.1
 ```
 
-```S
+```r
 p$set_parameters(list(patch_area=1.0)) # See issue #13
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 p$set_control_parameters(fast_control())
 ```
 
@@ -107,51 +107,51 @@ p$set_control_parameters(fast_control())
 
 Three progressively more closely spaced times:
 
-```S
+```r
 eps <- p$control$parameters$schedule_default_patch_survival
 ```
 
-```S
+```r
 t_max <- p$disturbance$cdf(eps)
 ```
 
-```S
+```r
 tt_1 <- cohort_introduction_times(t_max)
 ```
 
-```S
+```r
 tt_2 <- interleave(tt_1)
 ```
 
-```S
+```r
 tt_3 <- interleave(tt_2)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 ebt <- new(EBT, p)
 ```
 
-```S
+```r
 ebt$cohort_schedule$max_time <- t_max
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 sr_1 <- run_with_times(tt_1, ebt)
 ```
 
-```S
+```r
 sr_2 <- run_with_times(tt_2, ebt)
 ```
 
-```S
+```r
 sr_3 <- run_with_times(tt_3, ebt)
 ```
 
@@ -159,7 +159,7 @@ Seed rain increases as time is cohorts are introduced more finely,
 though at a potentially saturating rate.  We're doing lots more
 work at the more refined end though!
 
-```S
+```r
 c(sr_1, sr_2, sr_3)
 ```
 
@@ -176,7 +176,7 @@ end ones?
 By brute force, split cohorts along the time course and see how we
 do; that might give some clue:
 
-```S
+```r
 run_with_insert <- function(i, t, ebt) {
   run_with_times(insert_time(i, t), ebt)
 }
@@ -188,11 +188,11 @@ we could easily restart the entire simulation because we could just
 to that for the point just before the new introduction.  See issue
 #40.
 
-```S
+```r
 i <- seq_len(length(tt_1) - 1)
 ```
 
-```S
+```r
 res <- sapply(i, run_with_insert, tt_1, ebt)
 ```
 
@@ -202,29 +202,29 @@ it makes a massive difference, increasing seed rain by about 30,
 which is most of the difference that we saw between the refined and
 non-refined sets (total increase from doubling resolution is 52)
 
-```S
+```r
 dsr_1 <- res - sr_1
 ```
 
-```S
+```r
 tm_1 <- (tt_1[-1] + tt_1[-length(tt_1)])/2
 ```
 
 
-```S
+```r
 plot(dsr_1, xlab="Cohort insertion point", ylab="Seed rain difference")
 ```
 
 ![plot of chunk seed_rain_difference_by_index](figure/splitting_cohorts__seed_rain_difference_by_index.png) 
 
-```S
+```r
 plot(tm_1, dsr_1, xlab="Cohort insertion time",
      ylab="Seed rain difference")
 ```
 
 ![plot of chunk seed_rain_difference_by_time](figure/splitting_cohorts__seed_rain_difference_by_time.png) 
 
-```S
+```r
 plot(tm_1, dsr_1, xlab="Cohort insertion time",
      ylab="Seed rain difference", log="x")
 ```
@@ -235,7 +235,7 @@ The reason for the change in total seed rain is how we compute the
 contribution to seed rain.  Pulling apart the seed rain calculations
 above to get the per-cohort contributions:
 
-```S
+```r
 tmp <- cohort_seed_rain(ebt)
 ```
 
@@ -244,17 +244,17 @@ influential cohort introduction time.  Dashed vertical lines are
 the 5 next most important splits, from darkest (2nd most important)
 to lightest (6th most important).
 
-```S
+```r
 plot(tmp[-1,], log="x", las=1,
      xlab="Introduction time", ylab="Seed rain contribution")
 ```
 
-```S
+```r
 abline(v=tm_1[order(abs(dsr_1), decreasing=TRUE)[2:6]],
        col=grey.colors(5), lty=2)
 ```
 
-```S
+```r
 abline(v=tm_1[which.max(abs(dsr_1))], col="red")
 ```
 
@@ -267,21 +267,21 @@ and as
 Here is the same figure on a non-log basis, covering the important
 range of times.
 
-```S
+```r
 r <- range(tm_1[order(abs(dsr_1), decreasing=TRUE)[1:6]])
 ```
 
-```S
+```r
 plot(tmp[-1,], las=1, xlim=r,
      xlab="Introduction time", ylab="Seed rain contribution")
 ```
 
-```S
+```r
 abline(v=tm_1[order(abs(dsr_1), decreasing=TRUE)[2:6]],
        col=grey.colors(5), lty=2)
 ```
 
-```S
+```r
 abline(v=tm_1[which.max(abs(dsr_1))], col="red")
 ```
 
@@ -289,49 +289,49 @@ abline(v=tm_1[which.max(abs(dsr_1))], col="red")
 
 3: What is it about this point that is important?
 
-```S
+```r
 idx <- which.max(abs(dsr_1))
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 sched <- new(CohortSchedule, 1)
 ```
 
-```S
+```r
 sched$max_time <- max(tt_1)
 ```
 
-```S
+```r
 sched$set_times(tt_1, 1)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 res_0 <- run_ebt_collect(ebt$parameters, sched)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 sched$set_times(insert_time(idx, tt_1), 1)
 ```
 
-```S
+```r
 res_cmp <- run_ebt_collect(ebt$parameters, sched)
 ```
 
 Confirm where the new cohort is (at idx)
 
-```S
+```r
 identical(res_0$times, res_cmp$times[-idx])
 ```
 
@@ -341,19 +341,19 @@ identical(res_0$times, res_cmp$times[-idx])
 
 Look at the light environments over time
 
-```S
+```r
 env_0   <- res_0$light_env
 ```
 
-```S
+```r
 env_cmp <- res_cmp$light_env[-idx]
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 show_env <- function(i) {
   plot(env_0[[i]], type="o")
   lines(env_cmp[[i]], col="red", type="o", cex=.5, lty=2)
@@ -363,12 +363,12 @@ show_env <- function(i) {
 These give basically the same light environment until 74 -- at this
 point they even have the same dimensions:
 
-```S
+```r
 n <- cbind(sapply(env_0, nrow),
            sapply(env_cmp, nrow))
 ```
 
-```S
+```r
 idx2 <- which(n[,1] != n[,2])[1]
 ```
 
@@ -376,44 +376,44 @@ The light environments are basically the same looking the whole way
 through here, though refined quite differently:
 
 
-```S
+```r
 show_env(idx2 + 5)
 ```
 
 ![plot of chunk env_5](figure/splitting_cohorts__env_5.png) 
 
-```S
+```r
 show_env(idx2 + 10)
 ```
 
 ![plot of chunk env_10](figure/splitting_cohorts__env_10.png) 
 
-```S
+```r
 show_env(idx2 + 15)
 ```
 
 ![plot of chunk env_15](figure/splitting_cohorts__env_15.png) 
 that difference persists:
 
-```S
+```r
 show_env(idx2 + 20)
 ```
 
 ![plot of chunk env_20](figure/splitting_cohorts__env_20.png) 
 
-```S
+```r
 show_env(idx2 + 30)
 ```
 
 ![plot of chunk env_30](figure/splitting_cohorts__env_30.png) 
 
-```S
+```r
 show_env(idx2 + 40)
 ```
 
 ![plot of chunk env_40](figure/splitting_cohorts__env_40.png) 
 
-```S
+```r
 show_env(length(env_0))
 ```
 

@@ -1,52 +1,52 @@
 Slow approach to equilibrium.
 
-```S
+```r
 library(tree)
 ```
 
-```S
+```r
 library(nleqslv)
 ```
 
-```S
+```r
 library(rootSolve)
 ```
 
-```S
+```r
 library(parallel)
 ```
 
-```S
+```r
 source("equilibrium_fun.R")
 ```
 
 Here's a situation where our equilibrium finding totally falls apart.
 
-```S
+```r
 time_disturbance <- 2.5
 ```
 
-```S
+```r
 pars <- list(c_r1=0.5, c_r2=0, B5=0, c_d1=1, B6=1)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 p <- make_pars(pars, time_disturbance)
 ```
 
-```S
+```r
 add_strategy(p, list(rho=5.1))
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 res <- equilibrium_seed_rain(p)
 ```
 
@@ -79,23 +79,23 @@ res <- equilibrium_seed_rain(p)
 ## *** 20: {2.686} -> {2.825} (delta = {0.1393})
 ```
 
-```S
+```r
 approach <- t(sapply(attr(res, "progress"), "[[", "seed_rain"))
 ```
 
-```S
+```r
 r <- range(approach)
 ```
 
-```S
+```r
 plot(approach, type="n", las=1, xlim=r, ylim=r)
 ```
 
-```S
+```r
 abline(0, 1, lty=2, col="grey")
 ```
 
-```S
+```r
 cobweb(approach, pch=19, cex=.5, type="o")
 ```
 
@@ -103,29 +103,29 @@ cobweb(approach, pch=19, cex=.5, type="o")
 
 # Case 1: single strategy, can exist at equilibrium:
 
-```S
+```r
 f <- make_equilibrium_runner(p)
 ```
 
 This nails it:
 
-```S
+```r
 tol <- p$control$parameters$equilibrium_eps
 ```
 
-```S
+```r
 maxit <- p$control$parameters$equilibrium_nsteps
 ```
 
-```S
+```r
 control <- list(xtol=tol, ftol=tol, maxit=maxit)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 sol <- nleqslv(p$seed_rain, make_target(f), global="none", control=control)
 ```
 
@@ -149,7 +149,7 @@ sol <- nleqslv(p$seed_rain, make_target(f), global="none", control=control)
 ## seed_rain: 38.9, last: 38.9
 ```
 
-```S
+```r
 out <- f(sol$x)
 ```
 
@@ -157,7 +157,7 @@ out <- f(sol$x)
 ## seed_rain: 38.9, last: 38.9
 ```
 
-```S
+```r
 diff(as.numeric(out))
 ```
 
@@ -167,7 +167,7 @@ diff(as.numeric(out))
 
 Or with multiroot:
 
-```S
+```r
 sol_m <- multiroot(make_target(f), p$seed_rain, positive=TRUE)
 ```
 
@@ -195,22 +195,22 @@ sol_m <- multiroot(make_target(f), p$seed_rain, positive=TRUE)
 
 # Case 2: single strategy, cannot exist at equilibrium:
 
-```S
+```r
 p2 <- make_pars(pars, time_disturbance)
 ```
 
-```S
+```r
 add_strategy(p2, list(rho=4))
 ```
 
-```S
+```r
 f2 <- make_equilibrium_runner(p2)
 ```
 
 This one gets stuck, proposing a really negative value that we
 truncate and that's OK
 
-```S
+```r
 sol2 <- nleqslv(p2$seed_rain, make_target(f2), global="none", control=control)
 ```
 
@@ -228,7 +228,7 @@ sol2 <- nleqslv(p2$seed_rain, make_target(f2), global="none", control=control)
 
 multiroot actually does quite well here:
 
-```S
+```r
 sol2_m <- multiroot(make_target(f2), p2$seed_rain, positive=TRUE)
 ```
 
@@ -243,23 +243,23 @@ sol2_m <- multiroot(make_target(f2), p2$seed_rain, positive=TRUE)
 
 # Case 3: multiple strategies that displace each other:
 
-```S
+```r
 p3 <- make_pars(pars, time_disturbance)
 ```
 
-```S
+```r
 add_strategy(p3, list(rho=5.1))
 ```
 
-```S
+```r
 add_strategy(p3, list(rho=5.102))
 ```
 
-```S
+```r
 p3$seed_rain <- c(sol$x, 1)
 ```
 
-```S
+```r
 f3 <- make_equilibrium_runner(p3)
 ```
 
@@ -267,7 +267,7 @@ This gets into a bit of a tangle, suggesting values that don't
 really make much sense.  It makes really weird excursions because
 of the discontinuity at zero.
 
-```S
+```r
 sol3 <- nleqslv(p3$seed_rain, make_target(f3), global="none", control=control)
 ```
 
@@ -358,7 +358,7 @@ sol3 <- nleqslv(p3$seed_rain, make_target(f3), global="none", control=control)
 
 This gets tangled, then jumps to (0,0)
 
-```S
+```r
 sol3_m <- multiroot(make_target(f3), p3$seed_rain, positive=TRUE)
 ```
 

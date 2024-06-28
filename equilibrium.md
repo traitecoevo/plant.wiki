@@ -1,28 +1,28 @@
 
-```S
+```r
 library(tree)
 ```
 
-```S
+```r
 library(parallel)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 run <- function(seed_rain_in, p, schedule) {
   p$seed_rain <- seed_rain_in
   run_ebt(p, schedule)$seed_rains
 }
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 run_new_schedule <- function(w, p, schedule=NULL) {
   p$seed_rain <- w
   res <- build_schedule(p, schedule)
@@ -32,21 +32,21 @@ run_new_schedule <- function(w, p, schedule=NULL) {
 
 Try to establish what the equilubrium seed rain is.
 
-```S
+```r
 p <- ebt_base_parameters()
 ```
 
-```S
+```r
 p$add_strategy(new(Strategy, list(lma=0.08)))
 ```
 
-```S
+```r
 p$seed_rain <- 1.1
 ```
 
 # 1: Approach to equilibrium:
 
-```S
+```r
 res <- equilibrium_seed_rain(p)
 ```
 
@@ -68,17 +68,17 @@ res <- equilibrium_seed_rain(p)
 ## Reached target accuracy (delta 8.11121e-07 < 1.00000e-05 eps)
 ```
 
-```S
+```r
 seed_rain_eq <- unname(res[["seed_rain"]][,"in"])
 ```
 
-```S
+```r
 schedule1 <- res[["schedule"]]$copy()
 ```
 
 Sanity and time check
 
-```S
+```r
 system.time(delta <- run(seed_rain_eq, p, schedule1) -
             unname(res[["seed_rain"]][,"out"]))
 ```
@@ -88,7 +88,7 @@ system.time(delta <- run(seed_rain_eq, p, schedule1) -
 ##   4.644   0.014   4.782
 ```
 
-```S
+```r
 delta
 ```
 
@@ -98,26 +98,26 @@ delta
 
 Plot the approach:
 
-```S
+```r
 approach <- t(sapply(attr(res, "progress"), "[[", "seed_rain"))
 ```
 
 From a distance, these both hone in nicely on the equilibrium, and
 rapidly, too.
 
-```S
+```r
 r <- range(approach)
 ```
 
-```S
+```r
 plot(approach, type="n", las=1, xlim=r, ylim=r)
 ```
 
-```S
+```r
 abline(0, 1, lty=2, col="grey")
 ```
 
-```S
+```r
 cobweb(approach, pch=19, cex=.5, type="o")
 ```
 
@@ -125,19 +125,19 @@ cobweb(approach, pch=19, cex=.5, type="o")
 
 Zoom in on the last few points:
 
-```S
+```r
 r <- seed_rain_eq + c(-1, 1) * 0.03
 ```
 
-```S
+```r
 plot(approach, type="n", las=1, xlim=r, ylim=r)
 ```
 
-```S
+```r
 abline(0, 1, lty=2, col="grey")
 ```
 
-```S
+```r
 cobweb(approach, pch=19, cex=.5, type="o")
 ```
 
@@ -146,19 +146,19 @@ cobweb(approach, pch=19, cex=.5, type="o")
 Zoom in on the last few points to see where the insability kicks
 in:
 
-```S
+```r
 r <- seed_rain_eq + c(-1, 1) * 0.000003
 ```
 
-```S
+```r
 plot(approach, type="n", las=1, xlim=r, ylim=r)
 ```
 
-```S
+```r
 abline(0, 1, lty=2, col="grey")
 ```
 
-```S
+```r
 cobweb(approach, pch=19, cex=.5, type="o")
 ```
 
@@ -169,43 +169,43 @@ cobweb(approach, pch=19, cex=.5, type="o")
 Then, in the vinicity of the root we should look at what the curve
 actually looks like, without adaptive refinement.
 
-```S
+```r
 dr <- 2 # range of input to vary (plus and minus this many seeds)
 ```
 
-```S
+```r
 seed_rain_in <- seq(seed_rain_eq - dr,
                     seed_rain_eq + dr, length=31)
 ```
 
-```S
+```r
 seed_rain_out <- unlist(mclapply(seed_rain_in, run, p, schedule1))
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 fit <- lm(seed_rain_out ~ seed_rain_in)
 ```
 
 Here is input seeds vs output seeds:
 
-```S
+```r
 plot(seed_rain_in, seed_rain_out, xlab="Incoming seed rain",
      ylab="Outgoing seed rain", las=1)
 ```
 
-```S
+```r
 abline(0, 1, lty=2, col="grey")
 ```
 
-```S
+```r
 abline(fit, lty=2)
 ```
 
-```S
+```r
 cobweb(approach)
 ```
 
@@ -213,13 +213,13 @@ cobweb(approach)
 
 See instability.R for more exploration of this:
 
-```S
+```r
 plot(seed_rain_in, resid(fit),
      xlab="Incoming seed rain", ylab="Residual seed rain",
      las=1, pch=1)
 ```
 
-```S
+```r
 abline(h=0, v=seed_rain_eq)
 ```
 
@@ -227,13 +227,13 @@ abline(h=0, v=seed_rain_eq)
 
 # 4. Global function shape
 
-```S
+```r
 seed_rain_in_global <- seq(1, max(approach), length.out=51)
 ```
 
 This takes quite a while to compute.
 
-```S
+```r
 seed_rain_out_global <-
   unlist(mclapply(seed_rain_in_global, run_new_schedule, p))
 ```
@@ -242,21 +242,21 @@ This is pretty patchy, which is due to incompletely refining the
 cohort schedule, I believe.  Tighten `schedule_eps` to make the
 curve smoother, at the cost of potentially a lot more effort.
 
-```S
+```r
 plot(seed_rain_in_global, seed_rain_out_global,
      las=1, type="l",
      xlab="Incoming seed rain", ylab="Outgoing seed rain")
 ```
 
-```S
+```r
 abline(0, 1, lty=2, col="grey")
 ```
 
-```S
+```r
 abline(fit,  lty=2)
 ```
 
-```S
+```r
 cobweb(approach, lty=3)
 ```
 
@@ -264,27 +264,27 @@ cobweb(approach, lty=3)
 
 # 5. Multiple species at once:
 
-```S
+```r
 p <- ebt_base_parameters()
 ```
 
-```S
+```r
 p$add_strategy(new(Strategy, list(lma=0.08)))
 ```
 
-```S
+```r
 p$add_strategy(new(Strategy, list(lma=0.15)))
 ```
 
-```S
+```r
 p$seed_rain <- c(1.1, 1.1)               # Starting rain.
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 res <- equilibrium_seed_rain(p)
 ```
 
@@ -305,19 +305,19 @@ res <- equilibrium_seed_rain(p)
 ## Reached target accuracy (delta 3.53698e-07 < 1.00000e-05 eps)
 ```
 
-```S
+```r
 seed_rain_eq <- res[["seed_rain"]][,"out"]
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 progress_seed_rain <- lapply(attr(res, "progress"), "[[", "seed_rain")
 ```
 
-```S
+```r
 approach <- lapply(seq_len(p$size), function(i)
                    t(sapply(progress_seed_rain, function(x) x[i,])))
 ```
@@ -325,29 +325,29 @@ approach <- lapply(seq_len(p$size), function(i)
 From a distance, these both hone in nicely on the equilibrium, and
 rapidly, too.
 
-```S
+```r
 r <- range(unlist(approach))
 ```
 
-```S
+```r
 plot(approach[[1]], type="n", las=1, xlim=r, ylim=r)
 ```
 
-```S
+```r
 abline(0, 1, lty=2, col="grey")
 ```
 
-```S
+```r
 cols <- c("black", "red")
 ```
 
-```S
+```r
 for (i in seq_along(approach)) {
   cobweb(approach[[i]], pch=19, cex=.5, type="o", col=cols[[i]])
 }
 ```
 
-```S
+```r
 abline(v=seed_rain_eq, col=1:2, lty=3)
 ```
 

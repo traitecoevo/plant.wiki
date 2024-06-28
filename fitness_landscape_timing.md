@@ -1,25 +1,25 @@
 
-```S
+```r
 library(tree)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 p <- ebt_base_parameters()
 ```
 
-```S
+```r
 p$add_strategy(new(Strategy, list(lma=0.0648406)))
 ```
 
-```S
+```r
 p$add_strategy(new(Strategy, list(lma=0.1977910)))
 ```
 
-```S
+```r
 p$seed_rain <- c(1.1, 1.1)               # Starting rain.
 ```
 
@@ -27,7 +27,7 @@ Work out what the equilibrium seed rain is.  This takes a while!  If
 using the second set of seed_rain values this should converge
 quickly once the cohort schedule is worked out.
 
-```S
+```r
 res <- equilibrium_seed_rain(p)
 ```
 
@@ -50,32 +50,32 @@ res <- equilibrium_seed_rain(p)
 
 Set the seed rain back into the parameters
 
-```S
+```r
 p$seed_rain <- res$seed_rain[,"out"]
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 schedule <- res$schedule
 ```
 
 Resident lma values:
 
-```S
+```r
 lma_res <- sapply(seq_len(p$size), function(i) p[[i]]$parameters$lma)
 ```
 
 OK, good to reasonable accuracy; the seed rain values should be
 close enough to 1.
 
-```S
+```r
 cmp <- fitness_landscape("lma", lma_res, p, schedule)
 ```
 
-```S
+```r
 cmp # This should be about zero, plus or minus 1e-5 or so.
 ```
 
@@ -83,53 +83,53 @@ cmp # This should be about zero, plus or minus 1e-5 or so.
 ## [1] -2.467e-06 -1.668e-03
 ```
 
-```S
+```r
 # Mutant LMA values, in increasing numbers, to test how the time
 ```
 
-```S
+```r
 # requirements scale with the number of strategies.  Should be
 ```
 
-```S
+```r
 # sublinear.
 ```
 
-```S
+```r
 seq_log <- function(from, to, length.out) {
   exp(seq(log(from), log(to), length.out=length.out))
 }
 ```
 
-```S
+```r
 lma_2  <- seq_log(0.03, 0.8, 2)
 ```
 
-```S
+```r
 lma_4  <- seq_log(0.03, 0.8, 4)
 ```
 
-```S
+```r
 lma_8  <- seq_log(0.03, 0.8, 8)
 ```
 
-```S
+```r
 lma_16 <- seq_log(0.03, 0.8, 16)
 ```
 
-```S
+```r
 lma_32 <- seq_log(0.03, 0.8, 32)
 ```
 
-```S
+```r
 lma_64 <- seq_log(0.03, 0.8, 64)
 ```
 
-```S
+```r
 
 ```
 
-```S
+```r
 (t_2  <- system.time(w_2  <- fitness_landscape("lma", lma_2,  p, schedule)))
 ```
 
@@ -138,7 +138,7 @@ lma_64 <- seq_log(0.03, 0.8, 64)
 ##  17.196   0.033  17.310
 ```
 
-```S
+```r
 (t_4  <- system.time(w_4  <- fitness_landscape("lma", lma_4,  p, schedule)))
 ```
 
@@ -147,7 +147,7 @@ lma_64 <- seq_log(0.03, 0.8, 64)
 ##  25.369   0.052  25.545
 ```
 
-```S
+```r
 (t_8  <- system.time(w_8  <- fitness_landscape("lma", lma_8,  p, schedule)))
 ```
 
@@ -156,7 +156,7 @@ lma_64 <- seq_log(0.03, 0.8, 64)
 ##  40.851   0.078  41.111
 ```
 
-```S
+```r
 (t_16 <- system.time(w_16 <- fitness_landscape("lma", lma_16, p, schedule)))
 ```
 
@@ -165,7 +165,7 @@ lma_64 <- seq_log(0.03, 0.8, 64)
 ##  75.004   0.198  76.102
 ```
 
-```S
+```r
 (t_32 <- system.time(w_32 <- fitness_landscape("lma", lma_32, p, schedule)))
 ```
 
@@ -174,7 +174,7 @@ lma_64 <- seq_log(0.03, 0.8, 64)
 ## 161.520   0.434 164.307
 ```
 
-```S
+```r
 (t_64 <- system.time(w_64 <- fitness_landscape("lma", lma_64, p, schedule)))
 ```
 
@@ -183,7 +183,7 @@ lma_64 <- seq_log(0.03, 0.8, 64)
 ## 311.256   0.874 317.624
 ```
 
-```S
+```r
 tt <- c(t_2[["elapsed"]],
         t_4[["elapsed"]],
         t_8[["elapsed"]],
@@ -192,7 +192,7 @@ tt <- c(t_2[["elapsed"]],
         t_64[["elapsed"]])
 ```
 
-```S
+```r
 n <- 2^seq_along(tt)
 ```
 
@@ -200,33 +200,33 @@ This is largely OK, but the increased per-mutant time is
 concerning (might be due to running other things at the same time
 though)
 
-```S
+```r
 plot(n, tt / n, log="x")
 ```
 
 ![plot of chunk time_per_mutant](figure/fitness_landscape_timing__time_per_mutant.png) 
 
 
-```S
+```r
 plot(w_64 ~ lma_64, type="l", log="x")
 ```
 
-```S
+```r
 abline(v=lma_res, lty=3, col="grey")
 ```
 
 ![plot of chunk fitness_landscape](figure/fitness_landscape_timing__fitness_landscape.png) 
 
-```S
+```r
 # Fitness of the mutants in an empty landscape:
 ```
 
-```S
+```r
 w_empty <- fitness_landscape_empty("lma", lma_16, p, schedule)
 ```
 
 
-```S
+```r
 plot(w_empty ~ lma_16, log="x")
 ```
 
